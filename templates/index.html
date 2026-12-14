@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TELNET Web — نسخة الموقع إلى ملف ZIP</title>
+<link rel="stylesheet" href="/static/style.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">TELNET</span>
+    <span class="sub">نسخة الويب</span>
+  </div>
+  <div class="badges">
+    <span class="badge">المحرك {{ engine_version }}</span>
+    <span class="badge">الواجهة {{ version }}</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h1>حوّل أي موقع إلى نسخة تعمل بدون إنترنت</h1>
+    <p class="lead">أدخل الرابط، اختر العمق، ثم حمّل المشروع كملف ZIP جاهز للفتح محليًا.</p>
+
+    <form id="scrape-form" autocomplete="off">
+      <label class="field-label" for="url">رابط الموقع</label>
+      <div class="url-row">
+        <input id="url" name="url" type="text" inputmode="url" dir="ltr"
+               placeholder="example.com" required>
+        <button id="go" class="btn primary" type="submit">ابدأ النسخ</button>
+      </div>
+
+      <div class="presets" id="presets" role="group" aria-label="إعدادات جاهزة">
+        <button type="button" class="chip is-on" data-preset="normal">عادي</button>
+        <button type="button" class="chip" data-preset="quick">سريع</button>
+        <button type="button" class="chip" data-preset="full">كامل</button>
+        <button type="button" class="chip" data-preset="maps">خرائط المصدر فقط</button>
+      </div>
+
+      <details class="adv">
+        <summary>خيارات متقدمة</summary>
+
+        <div class="grid">
+          <label>العمق
+            <input id="depth" type="number" min="0" max="10" value="3">
+          </label>
+          <label>أقصى عدد صفحات
+            <input id="max_pages" type="number" min="1" max="50000" value="1000">
+          </label>
+          <label>عدد الخيوط
+            <input id="threads" type="number" min="1" max="64" value="16">
+          </label>
+          <label>التأخير بين الطلبات (ث)
+            <input id="delay" type="number" min="0" max="10" step="0.1" value="0">
+          </label>
+          <label>أقصى حجم للملف (MB)
+            <input id="max_size" type="number" min="0.1" max="2048" step="0.1" value="50">
+          </label>
+          <label>المهلة (ث)
+            <input id="timeout" type="number" min="5" max="120" value="25">
+          </label>
+          <label>إعادة المحاولة
+            <input id="retries" type="number" min="0" max="5" value="2">
+          </label>
+          <label>معرّف المتصفح
+            <select id="ua"></select>
+          </label>
+        </div>
+
+        <fieldset class="checks">
+          <legend>تخطي الملفات</legend>
+          <label><input type="checkbox" class="skip" value="images"> الصور</label>
+          <label><input type="checkbox" class="skip" value="fonts"> الخطوط</label>
+          <label><input type="checkbox" class="skip" value="media"> الفيديو والصوت</label>
+        </fieldset>
+
+        <fieldset class="checks">
+          <legend>السلوك</legend>
+          <label><input type="checkbox" id="subdomains"> النطاقات الفرعية</label>
+          <label><input type="checkbox" id="files" checked> ملفات للتحميل (PDF/ZIP…)</label>
+          <label><input type="checkbox" id="cdn" checked> أصول CDN</label>
+          <label><input type="checkbox" id="maps" checked> استخراج source maps</label>
+          <label><input type="checkbox" id="guess" checked> تخمين أسماء الخرائط</label>
+          <label><input type="checkbox" id="sitemap"> قراءة sitemap</label>
+          <label><input type="checkbox" id="crawl" checked> تتبع روابط الصفحات</label>
+          <label><input type="checkbox" id="polite"> وضع مؤدب (تأخير تلقائي)</label>
+          <label><input type="checkbox" id="robots"> احترام robots.txt</label>
+          <label><input type="checkbox" id="insecure"> تجاهل شهادة SSL</label>
+        </fieldset>
+
+        <div class="grid">
+          <label>تضمين (regex)
+            <input id="include" type="text" dir="ltr" placeholder="/blog/">
+          </label>
+          <label>استبعاد (regex)
+            <input id="exclude" type="text" dir="ltr" placeholder="\\.pdf$">
+          </label>
+          <label>Cookie
+            <input id="cookie" type="text" dir="ltr" placeholder="name=value">
+          </label>
+          <label>مصادقة
+            <input id="auth" type="text" dir="ltr" placeholder="user:pass">
+          </label>
+          <label>بروكسي
+            <input id="proxy" type="text" dir="ltr" placeholder="http://host:port">
+          </label>
+        </div>
+      </details>
+
+      <p class="hint">استخدم هذا على مواقع تملكها أو لديك إذن بنسخها.</p>
+    </form>
+  </section>
+
+  <section class="card run">
+    <div class="run-head">
+      <span class="dot" id="dot"></span>
+      <strong id="status-text">جاهز</strong>
+      <span class="spacer"></span>
+      <button id="cancel" class="btn ghost small" type="button" hidden>إيقاف</button>
+    </div>
+
+    <div class="stats" id="stats" hidden></div>
+
+    <pre class="console" id="console" dir="ltr" aria-live="polite"></pre>
+
+    <div class="actions">
+      <a id="download" class="btn primary" hidden>تحميل ZIP</a>
+      <a id="preview" class="btn ghost" target="_blank" rel="noopener" hidden>معاينة النسخة</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span dir="ltr">TELNET Web {{ version }} &middot; engine {{ engine_version }} &middot; build {{ build }}</span>
+</footer>
+
+<script src="/static/app.js?v=1"></script>
+</body>
+</html>
