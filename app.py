@@ -36,7 +36,15 @@ KEEP_JOBS = 30
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("telnet-web")
 
-app = Flask(__name__)
+# On Android (APK build) the templates/static folders are copied out of the
+# APK's assets to a real directory; TELNET_WEB_ROOT points at it.
+_WEB_ROOT = os.environ.get("TELNET_WEB_ROOT")
+if _WEB_ROOT:
+    app = Flask(__name__,
+                template_folder=os.path.join(_WEB_ROOT, "templates"),
+                static_folder=os.path.join(_WEB_ROOT, "static"))
+else:
+    app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
 
 jobs = {}

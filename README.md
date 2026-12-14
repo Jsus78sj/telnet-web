@@ -125,3 +125,25 @@ curl -X POST http://127.0.0.1:8000/api/scrape \
 - إذا ظهرت صفحة "لا توجد صفحة بداية" في المعاينة، فالموقع لم يكن فيه `index.html`؛ الملفات موجودة داخل `site/` في الـ ZIP.
 
 الإصدار: واجهة 1.0.0 · محرك 1.0 · بناء 2026-12-14 06:45 IST
+
+---
+
+## تطبيق أندرويد (APK)
+
+داخل مجلد `android/` مشروع أندرويد يشغّل نفس الموقع داخل التطبيق نفسه (Python عبر [Chaquopy](https://chaquo.com/chaquopy/) + خادم Flask على `127.0.0.1:8765` + WebView)، فلا يحتاج Termux ولا خادمًا خارجيًا.
+
+**البناء التلقائي:** كل `git push` يشغّل الملف `.github/workflows/build-apk.yml` الذي يبني الـ APK على GitHub Actions. حمّله من صفحة **Releases ← TELNET Web (APK)**، أو من تبويب **Actions ← آخر تشغيل ← Artifacts**.
+
+**البناء المحلي** (يتطلب JDK 17 وAndroid SDK وGradle 8.7 وPython 3.11):
+
+```bash
+bash android/sync.sh          # ينسخ app.py والقوالب إلى مشروع أندرويد
+cd android && gradle assembleDebug
+# الناتج: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+ملاحظات:
+- يعمل على أندرويد 10 (API 29) فأحدث، ومعماريات arm64-v8a وarmeabi-v7a.
+- الملفات المحمّلة (ZIP) تُحفظ في مجلد **التنزيلات**.
+- عدّل `app.py` أو `templates/` أو `static/` في الجذر فقط؛ نسخ مجلد `android/` يُولَّد تلقائيًا.
+- التطبيق يعمل ما دام مفتوحًا؛ أبقِه في الواجهة أثناء المهام الطويلة.
